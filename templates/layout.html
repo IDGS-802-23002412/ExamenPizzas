@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Pizzas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/css.css') }}">
+</head>
+
+<body>
+
+    <div class="ventana">
+
+        <div class="flex items-center justify-center min-h-scree">
+            {%with messages=get_flashed_messages()%}
+            {%if messages%}
+            {%for message in messages%}
+
+            {%endfor%}
+            {%endif%}
+            {%endwith%}
+            {% block container%}
+            {% endblock %}
+        </div>
+
+    </div>
+
+</body>
+
+</html>

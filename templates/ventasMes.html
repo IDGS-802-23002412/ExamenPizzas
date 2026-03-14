@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<section class="bg-neutral-primary" style="min-height:100vh; padding: 2rem 1rem;">
+    <div style="max-width:960px; margin:0 auto;">
+        <div class="bg-neutral-primary-soft border-default rounded-base shadow-xs"
+            style="padding:1.5rem; margin-bottom:1.5rem;">
+
+            <div style=" gap:1rem; align-items:center;">
+                <a href="{{ url_for('index') }}" class="bg-brand rounded-base"
+                    style="color:black; font-size:14px; font-weight:500; cursor:pointer;">
+                    ← Regresar
+                </a>
+                <br>
+                <br>
+                <h2 class="text-heading" style="font-size:18px; font-weight:700; margin-bottom:1rem;">
+                    Ventas por Mes
+                </h2>
+            </div>
+
+            <form method="POST" action="/ventas_mes" style="margin-bottom:1.5rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div style="display:flex; gap:1rem; align-items:center;">
+                    <select name="mes" style="padding:8px 12px; font-size:14px;">
+                        <option value="">-- Selecciona un mes --</option>
+                        <option value="1" {% if mes_seleccionado=='1' %}selected{% endif %}>Enero</option>
+                        <option value="2" {% if mes_seleccionado=='2' %}selected{% endif %}>Febrero</option>
+                        <option value="3" {% if mes_seleccionado=='3' %}selected{% endif %}>Marzo</option>
+                        <option value="4" {% if mes_seleccionado=='4' %}selected{% endif %}>Abril</option>
+                        <option value="5" {% if mes_seleccionado=='5' %}selected{% endif %}>Mayo</option>
+                        <option value="6" {% if mes_seleccionado=='6' %}selected{% endif %}>Junio</option>
+                        <option value="7" {% if mes_seleccionado=='7' %}selected{% endif %}>Julio</option>
+                        <option value="8" {% if mes_seleccionado=='8' %}selected{% endif %}>Agosto</option>
+                        <option value="9" {% if mes_seleccionado=='9' %}selected{% endif %}>Septiembre</option>
+                        <option value="10" {% if mes_seleccionado=='10' %}selected{% endif %}>Octubre</option>
+                        <option value="11" {% if mes_seleccionado=='11' %}selected{% endif %}>Noviembre</option>
+                        <option value="12" {% if mes_seleccionado=='12' %}selected{% endif %}>Diciembre</option>
+                    </select>
+                    <button type="submit" class="bg-brand rounded-base"
+                        style="color:black; font-size:14px; font-weight:500; padding:8px 20px; border:none; cursor:pointer;">
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+
+            <div style="overflow-x:auto;">
+                <table style="width:100%; font-size:14px;">
+                    <thead class="bg-neutral-secondary-medium border-default-medium">
+                        <tr>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Cliente</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Dirección</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Teléfono</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Fecha</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if ventas %}
+                        {% for pedido, cliente in ventas %}
+                        <tr class="bg-neutral-primary-soft border-default">
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ cliente.nombre }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ cliente.direccion }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ cliente.telefono }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ pedido.fecha }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">${{ pedido.total }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="padding:10px 16px; text-align:center;">
+                                No hay ventas registradas.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-heading" style="font-size:16px; font-weight:700; margin-top:1.5rem;">
+                Total: &nbsp; ${{ total_mes }}
+            </p>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

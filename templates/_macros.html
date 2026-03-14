@@ -1,0 +1,121 @@
+{% macro datos(name, placeholder, type="text") %}
+<div style="display:flex; flex-direction:column; gap:4px;">
+    <label for="{{ name }}" class="text-body"
+           style="font-size:13px; font-weight:600;">
+        {{ name }}:
+    </label>
+    <input type="{{ type }}"
+           id="{{ name }}"
+           name="{{ name }}"
+           placeholder="{{ placeholder }}"
+           class="border-default rounded-base"
+           style="padding:6px 10px; outline:none; width:100%;">
+</div>
+{% endmacro %}
+
+{% macro radio(name, label, value) %}
+<div style="display:flex; align-items:center; gap:8px; margin:6px 0;">
+    <input type="radio"
+           name="{{ name }}"
+           id="{{ name }}_{{ value }}"
+           value="{{ value }}"
+           style="cursor:pointer; accent-color:var(--brand);">
+    <label for="{{ name }}_{{ value }}" class="text-body"
+           style="font-size:13px; cursor:pointer;">
+        {{ label }}
+    </label>
+</div>
+{% endmacro %}
+
+{% macro radio_group(name, opciones) %}
+<div style="display:flex; flex-direction:column; gap:4px;">
+    {% for opcion in opciones %}
+    <div style="display:flex; align-items:center; gap:8px;">
+        <input type="radio"
+               name="{{ name }}"
+               id="{{ name }}_{{ opcion.value }}"
+               value="{{ opcion.value }}"
+               {% if opcion.checked %}checked{% endif %}
+               style="cursor:pointer; accent-color:var(--brand);">
+        <label for="{{ name }}_{{ opcion.value }}" class="text-body"
+               style="font-size:13px; cursor:pointer;">
+            {{ opcion.label }}
+        </label>
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro checkbox(name, label, value, checked=false) %}
+<div style="display:flex; align-items:center; gap:8px; margin:6px 0;">
+    <input type="checkbox"
+           name="{{ name }}"
+           id="{{ name }}_{{ value }}"
+           value="{{ value }}"
+           {% if checked %}checked{% endif %}
+           style="cursor:pointer; accent-color:var(--brand);">
+    <label for="{{ name }}_{{ value }}" class="text-body"
+           style="font-size:13px; cursor:pointer;">
+        {{ label }}
+    </label>
+</div>
+{% endmacro %}
+
+{% macro checkbox_group(name, opciones) %}
+<div style="display:flex; flex-direction:column; gap:4px;">
+    {% for opcion in opciones %}
+    <div style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox"
+               name="{{ name }}"
+               id="{{ name }}_{{ opcion.value }}"
+               value="{{ opcion.value }}"
+               {% if opcion.checked %}checked{% endif %}
+               style="cursor:pointer; accent-color:var(--brand);">
+        <label for="{{ name }}_{{ opcion.value }}" class="text-body"
+               style="font-size:13px; cursor:pointer;">
+            {{ opcion.label }}
+        </label>
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro campoNuevo(field) %}
+<div style="display:flex; flex-direction:column; gap:4px; margin-bottom:12px;">
+    <label for="{{ field.id }}" class="text-body"
+           style="font-size:13px; font-weight:600;">
+        {{ field.label.text }}:
+    </label>
+    <div>{{ field(class="border-default rounded-base", style="padding:6px 10px; outline:none; width:100%; font-size:14px;") | safe }}</div>
+    {% if field.errors %}
+        {% for error in field.errors %}
+            <span style="color:#dc2626; font-size:12px;">{{ error }}</span>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro btn_primary(texto, type="submit") %}
+<button type="{{ type }}"
+        class="bg-brand rounded-base"
+        style="color:white; font-size:14px; font-weight:500;
+               padding:8px 20px; border:none; cursor:pointer;">
+    {{ texto }}
+</button>
+{% endmacro %}
+
+{% macro btn_secondary(texto, type="button") %}
+<button type="{{ type }}"
+        class="bg-default-medium rounded-base"
+        style="color:white; font-size:14px; font-weight:500;
+               padding:8px 20px; border:none; cursor:pointer;">
+    {{ texto }}
+</button>
+{% endmacro %}
+
+"""Alertas"""
+{% macro alerta(mensaje, tipo="success") %}
+<div class="alert alert-{{ tipo }}">
+    {{ mensaje }}
+</div>
+{% endmacro %}

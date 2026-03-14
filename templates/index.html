@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% block container %}
+{% import "_macros.html" as macros %}
+
+<section class="bg-neutral-primary" style="min-height:100vh; padding: 2rem 1rem;">
+    <div style="max-width:960px; margin:0 auto;">
+
+        <div class="bg-neutral-primary-soft border-default rounded-base shadow-xs"
+            style="padding:1.5rem; margin-bottom:1.5rem;">
+
+            <form method="POST" action="/">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="accion" value="agregar">
+
+                <div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin-bottom:1.5rem;">
+                    {{ macros.campoNuevo(form.nombre) }}
+                    {{ macros.campoNuevo(form.direccion) }}
+                    {{ macros.campoNuevo(form.telefono) }}
+                    
+                    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                        {{ macros.campoNuevo(form.numPizzas) }}
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:2rem; align-items:flex-start;">
+                    <fieldset class="border-default rounded-base" style="padding:0.75rem 1rem; min-width:160px;">
+                        <legend class="text-body" style="font-size:13px; font-weight:600; padding:0 4px;">Tamaño Pizza
+                        </legend>
+                        {{ macros.radio("tamano", "Chica $40", "Chica") }}
+                        {{ macros.radio("tamano", "Mediana $80", "Mediana") }}
+                        {{ macros.radio("tamano", "Grande $120", "Grande") }}
+                    </fieldset>
+
+                    <fieldset class="border-default rounded-base" style="padding:0.75rem 1rem; min-width:170px;">
+                        <legend class="text-body" style="font-size:13px; font-weight:600; padding:0 4px;">Ingredientes
+                        </legend>
+                        {{ macros.checkbox("ingredientes", "Jamon", "jamon") }}
+                        {{ macros.checkbox("ingredientes", "Piña", "pina") }}
+                        {{ macros.checkbox("ingredientes", "Champiñones", "champinones") }}
+                    </fieldset>
+                </div>
+
+                <br>
+                <button type="submit" class="bg-brand rounded-base"
+                    style="color:black; font-size:14px; font-weight:500; padding:8px 20px; border:none; cursor:pointer;">
+                    Agregar
+                </button>
+
+            </form>
+        </div>
+
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:1.5rem; align-items:flex-start;">
+
+        <div style="flex:1; min-width:380px;">
+            <div class="bg-neutral-primary-soft border-default rounded-base shadow-xs" style="overflow-x:auto;">
+                <table style="width:100%; font-size:14px;">
+                    <thead class="bg-neutral-secondary-medium border-default-medium">
+                        <tr>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;"></th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Tamaño</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Ingredientes</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">Num. Pizzas</th>
+                            <th class="text-body" style="padding:10px 16px; text-align:left;">SubTotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if carrito %}
+                        {% for fila in carrito %}
+                        <tr class="bg-neutral-primary-soft border-default">
+                            <td class="text-body" style="width:auto; padding:10px;">▶</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ fila['tamano'] }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ fila['ingredientes'] |
+                                join(', ') if fila['ingredientes'] else '—' }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">{{ fila['cantidad'] }}</td>
+                            <td class="text-body" style="color:black; padding:10px 16px;">${{ fila['subtotal'] }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr class="bg-neutral-primary-soft">
+                            <td style="width:auto; padding:10px;">*</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex; gap:1rem; margin-top:1rem;">
+                <form method="POST" action="/quitar">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="bg-default-medium rounded-base"
+                        style="color:black; font-size:14px; font-weight:500; padding:8px 20px; border:none; cursor:pointer;">
+                        Quitar
+                    </button>
+                </form>
+                <form method="POST" action="/terminar">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="bg-brand rounded-base"
+                        style="color:black; font-size:14px; font-weight:500; padding:8px 20px; border:none; cursor:pointer;">
+                        Terminar
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="bg-neutral-primary-soft border-default rounded-base shadow-xs"
+            style="min-width:230px; padding:1.5rem;">
+            <h3 class="text-body" style="font-size:13px; font-weight:600; margin-bottom:1rem;">Ventas del día</h3>
+
+            <div style="margin-bottom:1rem;">
+                {% if ventas %}
+                {% for pedido, cliente in ventas %}
+                <p class="text-heading" style="font-size:14px; font-weight:700; margin:6px 0;">
+                    {{ cliente.nombre }} &nbsp; total: ${{ pedido.total }}
+                </p>
+                {% endfor %}
+                <p class="text-heading" style="font-size:14px; font-weight:700; margin-top:1rem;">
+                    Ventas totales del día: &nbsp; ${{ total_dia }}
+                </p>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="/ventas_dia">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-brand rounded-base" style="width:100%; color:black; font-size:14px; font-weight:500;
+                   padding:8px 10px; border:none; cursor:pointer;">
+                    Ventas totales por día
+                </button>
+            </form>
+            <br>
+            <form method="POST" action="/ventas_mes">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-brand rounded-base" style="width:100%; color:black; font-size:14px; font-weight:500;
+                  padding:8px 10px; border:none; cursor:pointer;">
+                    Ventas totales por mes
+                </button>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

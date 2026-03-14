@@ -1,0 +1,302 @@
+/* ============================================================
+   pizzas.css  —  Estilos para examenPizzas (Bootstrap-free)
+   Ruta sugerida:  static/css/pizzas.css
+   ============================================================ */
+
+/* ---------- Reset & base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13px;
+    background: #b0bec5;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.ventana {
+    width: auto;
+    background: #cfd8dc;
+    border: 2px solid #90a4ae;
+    border-radius: 4px;
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.titulo-barra {
+    background: linear-gradient(to bottom, #5c8a9e, #3a6070);
+    color: white;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 2px 2px 0 0;
+}
+.titulo-barra .controles span {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: #90a4ae;
+    border: 1px solid #607d8b;
+    margin-left: 2px;
+    text-align: center;
+    line-height: 14px;
+    font-size: 10px;
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+.panel {
+    margin: 10px;
+    background: #b0bec5;
+    border: 2px dashed #78909c;
+    border-radius: 3px;
+    padding: 12px;
+}
+
+.fila-datos {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.campo-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.campo-inline label {
+    white-space: nowrap;
+}
+.campo-inline input[type="text"] {
+    border: 1px solid #78909c;
+    background: white;
+    padding: 2px 6px;
+    height: 22px;
+    font-size: 13px;
+    border-radius: 2px;
+    outline: none;
+    width: 130px;
+}
+.campo-inline input[type="text"]:focus {
+    border-color: #3a6070;
+}
+
+.campo-derecha {
+    margin-left: auto;
+}
+
+.fila-secciones {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.grupo {
+    border: 1px solid #78909c;
+    background: #b0bec5;
+    padding: 6px 12px 10px 12px;
+    min-width: 150px;
+}
+.grupo legend {
+    font-size: 12px;
+    padding: 0 4px;
+    color: #263238;
+}
+.grupo .opcion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+}
+.grupo .opcion input[type="radio"],
+.grupo .opcion input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+}
+.grupo .opcion label {
+    cursor: pointer;
+}
+
+.seccion-num {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    margin-left: auto;
+}
+.seccion-num input[type="text"] {
+    border: 1px solid #78909c;
+    background: white;
+    padding: 2px 6px;
+    height: 22px;
+    width: 100px;
+    font-size: 13px;
+    border-radius: 2px;
+    outline: none;
+}
+.seccion-num input[type="text"]:focus {
+    border-color: #3a6070;
+}
+.seccion-num .btn {
+    margin-top: 14px;
+}
+
+.btn {
+    background: linear-gradient(to bottom, #e8ecef, #cfd5da);
+    border: 1px solid #78909c;
+    padding: 3px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: #263238;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+.btn:hover  { background: linear-gradient(to bottom, #f0f4f8, #dde3e8); }
+.btn:active { box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2); }
+
+.btn-full {
+    width: 100%;
+    margin-top: 10px;
+    display: block;
+}
+
+.panel-inferior {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.contenedor-tabla { flex: 1; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+table th {
+    background: #eceff1;
+    border: 1px solid #90a4ae;
+    padding: 3px 8px;
+    text-align: left;
+    font-weight: normal;
+}
+table td {
+    border: 1px solid #b0bec5;
+    padding: 3px 8px;
+    background: #cfd8dc;
+    height: 22px;
+}
+table tbody tr:hover td { background: #bdc7cc; }
+
+.col-sel { width: 20px; }
+
+.fila-botones {
+    display: flex;
+    gap: 60px;
+    margin-top: 8px;
+    padding-left: 10px;
+}
+.fila-botones form { display: inline; }
+
+.panel-ventas {
+    width: 230px;
+    border: 2px dashed #78909c;
+    background: #b0bec5;
+    padding: 10px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+}
+.titulo-ventas {
+    font-size: 12px;
+    margin-bottom: 8px;
+    color: #263238;
+}
+.lista-ventas {
+    flex: 1;
+    min-height: 80px;
+}
+.venta-item {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 8px 0;
+    color: #1a2a30;
+}
+.total-dia {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 12px;
+    color: #1a2a30;
+}
+
+.flash-success {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+    padding: 12px 20px;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+}
+
+.flash-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+    padding: 12px 20px;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+}
+
+.flash-error {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+    padding: 12px 20px;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+}
+
+.flash-info {
+    background-color: #d1ecf1;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+    padding: 12px 20px;
+    margin-bottom: 1rem;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+}
+
+.flash-cerrar {
+    cursor: pointer;
+    font-size: 16px;
+    margin-left: 1rem;
+}

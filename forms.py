@@ -25,7 +25,7 @@ class PedidoForm(Form):
     ])
 
     tamano = SelectField('Tamaño Pizza',
-        choices=[('Chica',   'Chica $40'),('Mediana', 'Mediana $80'),('Grande',  'Grande $120'),],
+        choices=[('Chica', 'Chica $40'),('Mediana', 'Mediana $80'),('Grande', 'Grande $120'),],
         validators=[validators.DataRequired(message='Seleccione un tamaño')]
     )
 

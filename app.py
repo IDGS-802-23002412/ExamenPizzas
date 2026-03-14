@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
 from config import DevelopmentConfig
 from datetime import date
@@ -17,19 +17,41 @@ precio_tamanio = {'Chica': 40, 'Mediana': 80, 'Grande': 120}
 precio_ing = 10
 
 
+def obtener_carrito():
+    carrito = []
+
+    tamanos = request.form.getlist('carrito_tamano')
+    ingredientes = request.form.getlist('carrito_ingredientes')
+    cantidades = request.form.getlist('carrito_cantidad')
+    subtotales = request.form.getlist('carrito_subtotal')
+
+    for i in range(len(tamanos)):
+        carrito.append({
+            'tamano': tamanos[i],
+            'ingredientes': ingredientes[i].split(',') if ingredientes[i] else [],
+            'cantidad': int(cantidades[i]),
+            'subtotal': float(subtotales[i])
+        })
+
+    return carrito
+
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
 
     form = forms.PedidoForm(request.form)
-    carrito = session.get('carrito', [])
+    carrito = []
 
     if request.method == 'POST':
 
+        carrito = obtener_carrito()
         accion = request.form.get('accion')
 
         if accion == 'agregar' and form.validate():
 
-            precio = precio_tamanio.get(form.tamano.data, 0) + len(form.ingredientes.data) * precio_ing
+            precio = precio_tamanio.get(form.tamano.data, 0)
+            precio += len(form.ingredientes.data) * precio_ing
+
             subtotal = precio * form.numPizzas.data
 
             pizza = {
@@ -40,43 +62,52 @@ def index():
             }
 
             carrito.append(pizza)
-            session['carrito'] = carrito
-            session.modified = True
-
-            session['cliente'] = {
-                'nombre': form.nombre.data,
-                'direccion': form.direccion.data,
-                'telefono': form.telefono.data,
-            }
-
-            return redirect(url_for('index'))
 
     hoy = date.today()
+
     ventas = db.session.query(Pedido, Cliente).join(Cliente).filter(db.func.date(Pedido.fecha) == hoy).all()
+
     total_dia = sum(float(p.total or 0) for p, _ in ventas)
 
-    cliente_data = session.get('cliente', {})
-    if cliente_data and not form.nombre.data:
-        form.nombre.data = cliente_data.get('nombre', '')
-        form.direccion.data = cliente_data.get('direccion', '')
-        form.telefono.data = cliente_data.get('telefono', '')
+    return render_template('index.html',form=form,carrito=carrito,ventas=ventas,total_dia=total_dia)
 
-    return render_template('index.html', form=form, carrito=carrito, ventas=ventas, total_dia=total_dia)
+
+@app.route('/quitar', methods=['POST'])
+def quitar():
+
+    carrito = obtener_carrito()
+
+    if carrito:
+        carrito.pop()
+
+    form = forms.PedidoForm()
+
+    hoy = date.today()
+
+    ventas = db.session.query(Pedido, Cliente)\
+        .join(Cliente)\
+        .filter(db.func.date(Pedido.fecha) == hoy)\
+        .all()
+
+    total_dia = sum(float(p.total or 0) for p, _ in ventas)
+
+    return render_template('index.html', form=form, carrito=carrito, ventas=ventas,total_dia=total_dia)
 
 
 @app.route('/terminar', methods=['POST'])
 def terminar():
 
-    carrito = session.get('carrito', [])
-    cliente_data = session.get('cliente', {})
+    carrito = obtener_carrito()
 
-    if not carrito:
-        return redirect(url_for('index'))
+    nombre = request.form.get('nombre')
+    direccion = request.form.get('direccion')
+    telefono = request.form.get('telefono')
 
     cliente = Cliente(
-        nombre = cliente_data.get('nombre', ''),
-        direccion = cliente_data.get('direccion', ''),
-        telefono = cliente_data.get('telefono', '')
+        nombre=nombre,
+        direccion=direccion,
+        telefono=telefono,
+        fecha=date.today()
     )
 
     db.session.add(cliente)
@@ -85,54 +116,37 @@ def terminar():
     total = sum(item['subtotal'] for item in carrito)
 
     pedido = Pedido(
-        id_cliente = cliente.id_cliente,
-        fecha = date.today(),
-        total = total
+        id_cliente=cliente.id_cliente,
+        fecha=date.today(),
+        total=total
     )
 
     db.session.add(pedido)
-    db.session.commit() 
+    db.session.commit()
 
     for item in carrito:
 
         pizza = Pizza(
-            tamano = item['tamano'],
-            ingredientes = ', '.join(item['ingredientes']) if item['ingredientes'] else '',
-            precio = item['subtotal']
+            tamano=item['tamano'],
+            ingredientes=', '.join(item['ingredientes']),
+            precio=item['subtotal']
         )
 
         db.session.add(pizza)
-        db.session.commit() 
+        db.session.commit()
 
         detalle = DetallePedido(
-            id_pedido = pedido.id_pedido,
-            id_pizza = pizza.id_pizza,
-            cantidad = item['cantidad'],
-            subtotal = item['subtotal']
+            id_pedido=pedido.id_pedido,
+            id_pizza=pizza.id_pizza,
+            cantidad=item['cantidad'],
+            subtotal=item['subtotal']
         )
 
         db.session.add(detalle)
 
-    db.session.commit() 
-
-    session['carrito'] = []
-    session.modified = True
-    session.pop('cliente', None)
+    db.session.commit()
 
     return redirect(url_for('index'))
-
-@app.route('/quitar', methods=['POST'])
-def quitar():
-
-    carrito = session.get('carrito', [])
-
-    if carrito:
-        carrito.pop()
-        session['carrito'] = carrito
-        session.modified = True
-
-    return redirect(url_for('index'))
-
 
 @app.route('/ventas_dia', methods=['GET', 'POST'])
 def ventas_dia():
